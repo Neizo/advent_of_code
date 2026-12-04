@@ -1,52 +1,31 @@
-use std::fs::read_to_string;
-use std::io;
 use io::Result;
-
-const FILE_PATH: &str = "./inputs/aoc_2023/day2/inputs.txt";
+use std::io;
 
 #[derive(Debug)]
-struct LineContent {
+pub struct LineContent {
     game_id: u32,
-    cubes: Vec<Cubes>
+    cubes: Vec<Cubes>,
 }
 
 #[derive(Debug)]
 struct Cubes {
     red: u32,
     green: u32,
-    blue: u32
+    blue: u32,
 }
 
-pub fn day2_main() -> Result<(u32, u32)> {
-    let mut sum_step1 = 0;
-    let mut sum_step2 = 0;
-    let game_constitution = Cubes{red: 12, green: 13, blue: 14};
-
-    for line in read_to_string(FILE_PATH)?.lines() {
-        let line_content = parse_line(line)?;
-
-        let bag_not_possible:Vec<bool> = line_content.cubes.iter().map(|cube| cube.red <= game_constitution.red && cube.green <= game_constitution.green && cube.blue <= game_constitution.blue).collect::<Vec<bool>>()
-            .iter().filter(|value | **value == false).map(|value| *value).collect();
-
-        if bag_not_possible.is_empty() {
-            sum_step1 += line_content.game_id;
-        }
-
-        sum_step2 += line_content.cubes.iter().map(|cube| cube.red).max().unwrap() *
-            line_content.cubes.iter().map(|cube| cube.green).max().unwrap() *
-            line_content.cubes.iter().map(|cube| cube.blue).max().unwrap()
-    }
-
-    Ok((sum_step1, sum_step2))
-}
-
-fn parse_line(a_line:&str) -> Result<LineContent> {
+fn parse_line(a_line: &str) -> Result<LineContent> {
     let mut cubes = vec![];
     let first_split: Vec<&str> = a_line.split(':').collect();
     let str_game_id = first_split.first().unwrap();
     let str_content = first_split.last().unwrap();
 
-    let game_id = str_game_id.split(' ').last().unwrap().parse::<u32>().unwrap();
+    let game_id = str_game_id
+        .split(' ')
+        .last()
+        .unwrap()
+        .parse::<u32>()
+        .unwrap();
     let str_cubes_bag = str_content.split(';');
 
     for cubes_subset in str_cubes_bag {
@@ -72,8 +51,39 @@ fn parse_line(a_line:&str) -> Result<LineContent> {
             }
         }
 
-        cubes.push(Cubes{red, green, blue});
+        cubes.push(Cubes { red, green, blue });
     }
 
-    Ok(LineContent{game_id, cubes})
+    Ok(LineContent { game_id, cubes })
+}
+pub struct Day02;
+impl crate::puzzle::Puzzle for Day02 {
+    type Parsed = Vec<LineContent>;
+    type Part1 = u32;
+    type Part2 = u32;
+    const AVAILABLE: [bool; 2] = [true, true];
+    fn parse(input: &str) -> std::io::Result<Self::Parsed> {
+        input.lines().map(parse_line).collect()
+    }
+    fn part1(data: &Self::Parsed) -> std::io::Result<Self::Part1> {
+        Ok(data
+            .iter()
+            .filter(|line| {
+                line.cubes
+                    .iter()
+                    .all(|c| c.red <= 12 && c.green <= 13 && c.blue <= 14)
+            })
+            .map(|line| line.game_id)
+            .sum())
+    }
+    fn part2(data: &Self::Parsed) -> std::io::Result<Self::Part2> {
+        Ok(data
+            .iter()
+            .map(|line| {
+                line.cubes.iter().map(|c| c.red).max().unwrap()
+                    * line.cubes.iter().map(|c| c.green).max().unwrap()
+                    * line.cubes.iter().map(|c| c.blue).max().unwrap()
+            })
+            .sum())
+    }
 }

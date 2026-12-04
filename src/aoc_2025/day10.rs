@@ -1,19 +1,14 @@
 use minilp::{ComparisonOp, LinearExpr, OptimizationDirection, Problem, Variable};
-use crate::utils::utils_files::{afficher_resultats, mesurer};
-
-//const FILE_PATH_TEST: &str = "./inputs/aoc_2025/day10/inputs_test.txt";
-const FILE_PATH_E1: &str = "./inputs/aoc_2025/day10/inputs_e1.txt";
 
 #[derive(Debug, Clone)]
-struct Machine {
+pub struct Machine {
     target: Vec<bool>,
     buttons: Vec<Vec<usize>>,
     joltages: Vec<i32>,
 }
 
-
-fn parse_input(_file_path: &str) -> Vec<Machine> {
-    let input = std::fs::read_to_string(_file_path).expect("Failed to read file");
+fn parse_input(content: &str) -> Vec<Machine> {
+    let input = content;
     let mut machines = Vec::new();
 
     for line in input.lines() {
@@ -64,17 +59,14 @@ fn parse_input(_file_path: &str) -> Vec<Machine> {
             .map(|s| s.trim().parse().unwrap())
             .collect();
 
-        machines.push(Machine { target, buttons, joltages });
+        machines.push(Machine {
+            target,
+            buttons,
+            joltages,
+        });
     }
 
     machines
-}
-
-pub fn get_response() {
-    let (enigme1_result, time_e1) = mesurer(enigme1);
-    let (enigme2_result, time_e2) = mesurer(enigme2);
-
-    afficher_resultats(10, enigme1_result, time_e1, enigme2_result, time_e2);
 }
 
 /// Résout une machine en utilisant l'élimination de Gauss en GF(2)
@@ -201,8 +193,8 @@ fn solve_machine(machine: &Machine) -> Option<usize> {
     Some(min_presses)
 }
 
-pub fn enigme1() -> usize {
-    let machines = parse_input(FILE_PATH_E1);
+pub fn enigme1(data: &[Machine]) -> usize {
+    let machines = data.to_vec();
     let mut total = 0;
     for (_, machine) in machines.iter().enumerate() {
         match solve_machine(machine) {
@@ -238,28 +230,21 @@ fn solve_part2(machine: &Machine) -> Option<usize> {
             }
         }
 
-        problem.add_constraint(
-            expr,
-            ComparisonOp::Eq,
-            machine.joltages[counter_idx] as f64,
-        );
+        problem.add_constraint(expr, ComparisonOp::Eq, machine.joltages[counter_idx] as f64);
     }
 
     // Résoudre
     match problem.solve() {
         Ok(solution) => {
-            let total: f64 = button_vars
-                .iter()
-                .map(|&var| solution[var])
-                .sum();
+            let total: f64 = button_vars.iter().map(|&var| solution[var]).sum();
             Some(total.round() as usize)
         }
         Err(_) => None,
     }
 }
 
-pub fn enigme2() -> usize {
-    let machines = parse_input(FILE_PATH_E1);
+pub fn enigme2(data: &[Machine]) -> usize {
+    let machines = data.to_vec();
 
     let mut total_part2 = 0;
     for (_, machine) in machines.iter().enumerate() {
@@ -272,4 +257,21 @@ pub fn enigme2() -> usize {
     }
 
     total_part2
+}
+
+pub struct Day10;
+impl crate::puzzle::Puzzle for Day10 {
+    type Parsed = Vec<Machine>;
+    type Part1 = usize;
+    type Part2 = usize;
+    const AVAILABLE: [bool; 2] = [true, true];
+    fn parse(input: &str) -> std::io::Result<Self::Parsed> {
+        Ok(parse_input(input))
+    }
+    fn part1(data: &Self::Parsed) -> std::io::Result<Self::Part1> {
+        Ok(enigme1(data))
+    }
+    fn part2(data: &Self::Parsed) -> std::io::Result<Self::Part2> {
+        Ok(enigme2(data))
+    }
 }

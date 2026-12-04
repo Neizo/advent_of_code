@@ -1,21 +1,14 @@
-use std::collections::{HashMap};
-use std::error::Error;
-use std::fs::read_to_string;
+use std::collections::HashMap;
 
 /*
 * Utilisation d'une HashMap, a la fin au lieux d'avoir des millions de pierre dans un vecteur on en a quelque millier, ce qui rend les boucles vachement plus rapide
  */
 
-const FILE_PATH: &str = "./inputs/aoc_2024/inputs_day11.txt";
-
-pub fn get_response() -> Result<(usize, usize), Box<dyn Error>> {
-    let inputs = parse_file();
-
-    Ok((enigme1(&inputs, 25), enigme1(&inputs, 75)))
-}
-
-pub fn parse_file() -> HashMap<u128, usize> {
-    read_to_string(FILE_PATH).expect("Can't open file").split_whitespace().map(|value| (value.parse::<u128>().unwrap(), 1) ).collect::<HashMap<u128, usize>>()
+pub fn parse_file(input: &str) -> HashMap<u128, usize> {
+    input
+        .split_whitespace()
+        .map(|value| (value.parse::<u128>().unwrap(), 1))
+        .collect::<HashMap<u128, usize>>()
 }
 
 // Compte les pierres après un certain nombre de clignements
@@ -48,4 +41,20 @@ fn update(old_stones: &HashMap<u128, usize>) -> HashMap<u128, usize> {
     }
 
     stones
+}
+pub struct Day11;
+impl crate::puzzle::Puzzle for Day11 {
+    type Parsed = HashMap<u128, usize>;
+    type Part1 = usize;
+    type Part2 = usize;
+    const AVAILABLE: [bool; 2] = [true, true];
+    fn parse(input: &str) -> std::io::Result<Self::Parsed> {
+        Ok(parse_file(input))
+    }
+    fn part1(data: &Self::Parsed) -> std::io::Result<Self::Part1> {
+        Ok(enigme1(data, 25))
+    }
+    fn part2(data: &Self::Parsed) -> std::io::Result<Self::Part2> {
+        Ok(enigme1(data, 75))
+    }
 }

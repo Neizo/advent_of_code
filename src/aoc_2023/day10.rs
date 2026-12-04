@@ -1,23 +1,19 @@
 use std::collections::{HashMap, HashSet, VecDeque};
-use std::fs::read_to_string;
-use std::io;
-use io::Result;
 
 type Grid = Vec<Vec<char>>;
-const FILE_PATH: &str = "./inputs/aoc_2023/day10/inputs.txt";
-fn parse_input() -> Grid {
-    read_to_string(FILE_PATH).unwrap().lines().map(|line| line.chars().collect()).collect()
+fn parse_input(input: &str) -> Grid {
+    input.lines().map(|line| line.chars().collect()).collect()
 }
 
 // Map pour chaque type de tuyau et ses connexions
 fn get_connections(tile: char) -> Vec<(isize, isize)> {
     match tile {
-        '|' => vec![(-1, 0), (1, 0)], // Nord-Sud
-        '-' => vec![(0, -1), (0, 1)], // Ouest-Est
-        'L' => vec![(-1, 0), (0, 1)], // Nord-Est
+        '|' => vec![(-1, 0), (1, 0)],  // Nord-Sud
+        '-' => vec![(0, -1), (0, 1)],  // Ouest-Est
+        'L' => vec![(-1, 0), (0, 1)],  // Nord-Est
         'J' => vec![(-1, 0), (0, -1)], // Nord-Ouest
-        '7' => vec![(1, 0), (0, -1)], // Sud-Ouest
-        'F' => vec![(1, 0), (0, 1)], // Sud-Est
+        '7' => vec![(1, 0), (0, -1)],  // Sud-Ouest
+        'F' => vec![(1, 0), (0, 1)],   // Sud-Est
         'S' => vec![(0, -1), (0, 1)],
         '.' => vec![(0, 0), (0, 0)],
         _ => vec![], // Pas de connexion
@@ -81,17 +77,17 @@ fn flood_fill(grid: &Vec<Vec<char>>, loop_tiles: &HashSet<(usize, usize)>) -> us
 
     // Définition des connexions pour chaque type de tuyau
     let pipe_connections: HashMap<char, Vec<((isize, isize), (isize, isize))>> = [
-        ('|', vec![((-1, 0), (1, 0))]),    // Connecte nord-sud
-        ('-', vec![((0, -1), (0, 1))]),      // Connecte ouest-est
-        ('L', vec![((0, -1), (-1, 0))]),   // Connecte ouest-nord
-        ('7', vec![((1, 0), (0, -1))]),    // Connecte sud-ouest
-        ('J', vec![((1, 0), (0, 1))]),     // Connecte sud-est
-        ('F', vec![((0, 1), (-1, 0))]),    // Connecte nord-est
-        ('S', vec![((0, -1), (0, 1))])
+        ('|', vec![((-1, 0), (1, 0))]),  // Connecte nord-sud
+        ('-', vec![((0, -1), (0, 1))]),  // Connecte ouest-est
+        ('L', vec![((0, -1), (-1, 0))]), // Connecte ouest-nord
+        ('7', vec![((1, 0), (0, -1))]),  // Connecte sud-ouest
+        ('J', vec![((1, 0), (0, 1))]),   // Connecte sud-est
+        ('F', vec![((0, 1), (-1, 0))]),  // Connecte nord-est
+        ('S', vec![((0, -1), (0, 1))]),
     ]
-        .iter()
-        .cloned()
-        .collect();
+    .iter()
+    .cloned()
+    .collect();
 
     // Ajouter les bords à la file d'attente
     for i in 0..rows {
@@ -110,7 +106,10 @@ fn flood_fill(grid: &Vec<Vec<char>>, loop_tiles: &HashSet<(usize, usize)>) -> us
         }
 
         // Vérifier si c'est une tuile valide à visiter
-        if grid[x][y] != '.' && !pipe_connections.contains_key(&grid[x][y]) && !loop_tiles.contains(&(x, y)) {
+        if grid[x][y] != '.'
+            && !pipe_connections.contains_key(&grid[x][y])
+            && !loop_tiles.contains(&(x, y))
+        {
             continue;
         }
 
@@ -197,11 +196,21 @@ fn max_distance(grid: &Grid, loop_tiles: &HashSet<(usize, usize)>) -> usize {
     max_dist
 }
 
-pub fn day10_main() -> Result<(usize, usize)> {
-    let grid = parse_input();
-    let loop_tiles = find_loop(&grid);
-    let enclosed_area = flood_fill(&grid, &loop_tiles);
-    let result = max_distance(&grid, &loop_tiles);
-
-    Ok((result, enclosed_area))
+pub struct Day10;
+impl crate::puzzle::Puzzle for Day10 {
+    type Parsed = Grid;
+    type Part1 = usize;
+    type Part2 = usize;
+    const AVAILABLE: [bool; 2] = [true, true];
+    fn parse(input: &str) -> std::io::Result<Self::Parsed> {
+        Ok(parse_input(input))
+    }
+    fn part1(data: &Self::Parsed) -> std::io::Result<Self::Part1> {
+        let tiles = find_loop(data);
+        Ok(max_distance(data, &tiles))
+    }
+    fn part2(data: &Self::Parsed) -> std::io::Result<Self::Part2> {
+        let tiles = find_loop(data);
+        Ok(flood_fill(data, &tiles))
+    }
 }

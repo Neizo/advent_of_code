@@ -1,8 +1,4 @@
 use std::collections::HashSet;
-use std::error::Error;
-use std::fs::read_to_string;
-
-const FILE_PATH: &str = "./inputs/aoc_2024/inputs_day6.txt";
 
 // Directions possibles avec leurs décalages (dx, dy)
 const DIRECTIONS: [(i32, i32); 4] = [
@@ -12,18 +8,9 @@ const DIRECTIONS: [(i32, i32); 4] = [
     (-1, 0), // Gauche (<)
 ];
 
-pub fn get_response() -> Result<(usize, i64), Box<dyn Error>> {
-    let input = read_to_string(&FILE_PATH).expect("Unable to read file");
-
-    Ok((simulate_guard_path(input.as_str()).len(), enigme2(input.as_str())))
-}
-
-fn simulate_guard_path(map: &str) -> HashSet<(i32, i32)> {
+fn simulate_guard_path(map: &[Vec<char>]) -> HashSet<(i32, i32)> {
     // Charger la carte dans une grille
-    let grid: Vec<Vec<char>> = map
-        .lines()
-        .map(|line| line.chars().collect())
-        .collect();
+    let grid = map.to_vec();
 
     let mut visited_positions: HashSet<(i32, i32)> = HashSet::new();
 
@@ -83,11 +70,8 @@ fn simulate_guard_path(map: &str) -> HashSet<(i32, i32)> {
     visited_positions
 }
 
-fn enigme2(map: &str) -> i64 {
-    let mut grid: Vec<Vec<char>> = map
-        .lines()
-        .map(|line| line.chars().collect())
-        .collect();
+fn enigme2(map: &[Vec<char>]) -> i64 {
+    let mut grid = map.to_vec();
 
     // Identifier la position initiale et la direction du garde
     let mut guard_position = (0, 0);
@@ -174,5 +158,21 @@ fn creates_cycle(
             // Pas d'obstacle : avancer
             current_position = next_position;
         }
+    }
+}
+pub struct Day06;
+impl crate::puzzle::Puzzle for Day06 {
+    type Parsed = Vec<Vec<char>>;
+    type Part1 = usize;
+    type Part2 = i64;
+    const AVAILABLE: [bool; 2] = [true, true];
+    fn parse(input: &str) -> std::io::Result<Self::Parsed> {
+        Ok(input.lines().map(|line| line.chars().collect()).collect())
+    }
+    fn part1(data: &Self::Parsed) -> std::io::Result<Self::Part1> {
+        Ok(simulate_guard_path(data).len())
+    }
+    fn part2(data: &Self::Parsed) -> std::io::Result<Self::Part2> {
+        Ok(enigme2(data))
     }
 }

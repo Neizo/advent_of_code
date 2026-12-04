@@ -1,19 +1,4 @@
 use std::collections::{HashMap, HashSet};
-use std::error::Error;
-use crate::utils::utils_files::parse_file;
-
-const FILE_PATH: &str = "./inputs/aoc_2024/inputs_day8.txt";
-
-pub fn get_response() -> Result<(usize, usize), Box<dyn Error>> {
-    let input = parse_file(FILE_PATH.to_string());
-    let inputs = input.lines().map(|line| line).collect::<Vec<&str>>();
-
-    let map = parse_map(&inputs);
-
-    let antinode_count = count_antinodes(&map, inputs.len(), inputs[0].len());
-
-    Ok((antinode_count, antinode_count))
-}
 
 // Parse la carte pour extraire les positions des antennes
 fn parse_map(input: &[&str]) -> HashMap<char, Vec<(usize, usize)>> {
@@ -29,24 +14,22 @@ fn parse_map(input: &[&str]) -> HashMap<char, Vec<(usize, usize)>> {
 }
 
 // Compte les antinodes générés par les antennes
-fn count_antinodes(
-    map: &HashMap<char, Vec<(usize, usize)>>,
-    height: usize,
-    width: usize,
-) -> usize {
+fn count_antinodes(map: &HashMap<char, Vec<(usize, usize)>>, height: usize, width: usize) -> usize {
     let mut antinode_positions = HashSet::new();
 
     for (_, positions) in map {
         // Parcourt toutes les paires d'antennes de la même fréquence
         for (_, &(y1, x1)) in positions.iter().enumerate() {
             for &(y2, x2) in positions.iter() {
-                if x1 == x2 && y1 == y2 {continue}
+                if x1 == x2 && y1 == y2 {
+                    continue;
+                }
                 // Calcul de la distance et vérification des antinodes
                 find_antinodes(y1, x1, y2, x2, height, width, &mut antinode_positions);
             }
         }
     }
-    
+
     antinode_positions.len()
 }
 
@@ -92,4 +75,21 @@ fn find_antinodes(
 // Vérifie si une position est dans les limites de la carte
 fn is_valid_position(y: isize, x: isize, height: usize, width: usize) -> bool {
     y >= 0 && y < height as isize && x >= 0 && x < width as isize
+}
+pub struct Day08;
+impl crate::puzzle::Puzzle for Day08 {
+    type Parsed = (HashMap<char, Vec<(usize, usize)>>, usize, usize);
+    type Part1 = usize;
+    type Part2 = usize;
+    const AVAILABLE: [bool; 2] = [true, true];
+    fn parse(input: &str) -> std::io::Result<Self::Parsed> {
+        let lines: Vec<_> = input.lines().collect();
+        Ok((parse_map(&lines), lines.len(), lines[0].len()))
+    }
+    fn part1(data: &Self::Parsed) -> std::io::Result<Self::Part1> {
+        Ok(count_antinodes(&data.0, data.1, data.2))
+    }
+    fn part2(data: &Self::Parsed) -> std::io::Result<Self::Part2> {
+        Ok(count_antinodes(&data.0, data.1, data.2))
+    }
 }

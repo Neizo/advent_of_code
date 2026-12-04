@@ -1,11 +1,4 @@
-use crate::utils::utils_files::{afficher_resultats, mesurer};
-
-//const FILE_PATH_TEST: &str = "./inputs/aoc_2025/day1/inputs_test.txt";
-const FILE_PATH_E1: &str = "./inputs/aoc_2025/day1/inputs_e1.txt";
-fn parse_input(_file_path:&str) -> Vec<(char, i64)> {
-    let content = std::fs::read_to_string(_file_path)
-        .expect("Failed to read file");
-
+fn parse_input(content: &str) -> Vec<(char, i64)> {
     content
         .lines()
         .filter_map(|line| {
@@ -20,22 +13,17 @@ fn parse_input(_file_path:&str) -> Vec<(char, i64)> {
         .collect()
 }
 
-pub fn get_response() {
-    let (enigme1_result, time_e1) = mesurer(enigme1);
-    let (enigme2_result, time_e2) = mesurer(enigme2);
-
-    afficher_resultats(1, enigme1_result, time_e1, enigme2_result,time_e2);
-}
-
-pub fn enigme1() -> i64 {
-    let moves = parse_input(FILE_PATH_E1);
+pub fn enigme1(data: &[(char, i64)]) -> i64 {
+    let moves = data.to_vec();
     let mut dial = 50i64;
     let mut compteur = 0i64;
 
     for (direction, nb_move) in moves {
         let step_direction = if direction == 'L' { -1 } else { 1 };
         dial = (dial + step_direction * nb_move).rem_euclid(100);
-        if dial == 0 {compteur += 1}
+        if dial == 0 {
+            compteur += 1
+        }
     }
 
     compteur
@@ -59,8 +47,8 @@ fn count_zero_crossings(start: i64, direction: char, steps: i64) -> i64 {
     count
 }
 
-pub fn enigme2() -> i32 {
-    let moves = parse_input(FILE_PATH_E1);
+pub fn enigme2(data: &[(char, i64)]) -> i32 {
+    let moves = data.to_vec();
     let mut dial = 50i64;
     let mut compteur = 0i64;
 
@@ -71,4 +59,21 @@ pub fn enigme2() -> i32 {
     }
 
     compteur as i32
+}
+
+pub struct Day01;
+impl crate::puzzle::Puzzle for Day01 {
+    type Parsed = Vec<(char, i64)>;
+    type Part1 = i64;
+    type Part2 = i32;
+    const AVAILABLE: [bool; 2] = [true, true];
+    fn parse(input: &str) -> std::io::Result<Self::Parsed> {
+        Ok(parse_input(input))
+    }
+    fn part1(data: &Self::Parsed) -> std::io::Result<Self::Part1> {
+        Ok(enigme1(data))
+    }
+    fn part2(data: &Self::Parsed) -> std::io::Result<Self::Part2> {
+        Ok(enigme2(data))
+    }
 }

@@ -1,13 +1,9 @@
 use std::collections::{HashMap, HashSet};
-use crate::utils::utils_files::{afficher_resultats, mesurer};
-
-const FILE_PATH_TEST: &str = "./inputs/aoc_2025/day11/inputs_test.txt";
-const FILE_PATH_E1: &str = "./inputs/aoc_2025/day11/inputs_e1.txt";
 
 /// Structure pour représenter un ensemble de nœuds visités (trié)
 #[derive(Clone, Debug, Eq, PartialEq, Hash, Ord, PartialOrd)]
 struct VisitedSet {
-    nodes: Vec<String>,  // Toujours trié
+    nodes: Vec<String>, // Toujours trié
 }
 
 impl VisitedSet {
@@ -36,8 +32,8 @@ impl VisitedSet {
     }
 }
 
-fn parse_input(_file_path: &str) -> HashMap<String, Vec<String>> {
-    let input = std::fs::read_to_string(_file_path).expect("Failed to read file");
+fn parse_input(content: &str) -> HashMap<String, Vec<String>> {
+    let input = content;
     let mut graph = HashMap::new();
 
     for line in input.lines() {
@@ -62,13 +58,6 @@ fn parse_input(_file_path: &str) -> HashMap<String, Vec<String>> {
     }
 
     graph
-}
-
-pub fn get_response() {
-    let (enigme1_result, time_e1) = mesurer(enigme1);
-    let (enigme2_result, time_e2) = mesurer(enigme2);
-
-    afficher_resultats(11, enigme1_result, time_e1, enigme2_result, time_e2);
 }
 
 /// Calcule le nombre de chemins qui mènent à "out" depuis chaque nœud
@@ -122,8 +111,8 @@ fn count_paths_to_out(
     total_paths
 }
 
-pub fn enigme1() -> i64 {
-    let graph = parse_input(FILE_PATH_E1);
+pub fn enigme1(data: &HashMap<String, Vec<String>>) -> i64 {
+    let graph = data.clone();
 
     // Calculer le nombre de chemins pour chaque nœud
     let mut path_counts: HashMap<String, i64> = HashMap::new();
@@ -197,8 +186,8 @@ fn count_paths_with_tracking(
     combined_result
 }
 
-pub fn enigme2() -> i64 {
-    let graph = parse_input(FILE_PATH_E1);
+pub fn enigme2(data: &HashMap<String, Vec<String>>) -> i64 {
+    let graph = data.clone();
 
     let mut required_nodes = vec!["dac".to_string(), "fft".to_string()];
     required_nodes.sort();
@@ -215,7 +204,8 @@ pub fn enigme2() -> i64 {
         if let Some(paths) = memo.get(node) {
             let total: i64 = paths.values().sum();
 
-            let with_all_required: i64 = paths.iter()
+            let with_all_required: i64 = paths
+                .iter()
                 .filter(|(visited, _)| visited.contains_all(&required_nodes))
                 .map(|(_, count)| count)
                 .sum();
@@ -227,8 +217,27 @@ pub fn enigme2() -> i64 {
     }
 
     for (node, count_required, _) in results {
-        if node.eq("svr") {return count_required;}
+        if node.eq("svr") {
+            return count_required;
+        }
     }
 
     0
+}
+
+pub struct Day11;
+impl crate::puzzle::Puzzle for Day11 {
+    type Parsed = HashMap<String, Vec<String>>;
+    type Part1 = i64;
+    type Part2 = i64;
+    const AVAILABLE: [bool; 2] = [true, true];
+    fn parse(input: &str) -> std::io::Result<Self::Parsed> {
+        Ok(parse_input(input))
+    }
+    fn part1(data: &Self::Parsed) -> std::io::Result<Self::Part1> {
+        Ok(enigme1(data))
+    }
+    fn part2(data: &Self::Parsed) -> std::io::Result<Self::Part2> {
+        Ok(enigme2(data))
+    }
 }

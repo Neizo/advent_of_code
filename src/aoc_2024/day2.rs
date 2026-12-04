@@ -1,12 +1,7 @@
 use std::cmp::PartialEq;
-use std::error::Error;
-use std::fs::read_to_string;
 
-const FILE_PATH: &str = "./inputs/aoc_2024/inputs_day2.txt";
-
-
-fn parse_file() -> Result<Vec<Vec<i64>>, Box<dyn Error>> {
-    let datas = read_to_string(FILE_PATH)?;
+fn parse_file(input: &str) -> Result<Vec<Vec<i64>>, std::io::Error> {
+    let datas = input;
 
     let reports = datas
         .lines()
@@ -14,7 +9,7 @@ fn parse_file() -> Result<Vec<Vec<i64>>, Box<dyn Error>> {
             let mut line_value = vec![];
             for value in line.trim().split_whitespace().collect::<Vec<&str>>() {
                 match value.parse::<i64>() {
-                    Ok(data) => {line_value.push(data)}
+                    Ok(data) => line_value.push(data),
                     Err(e) => {
                         println!("{:?}", e);
                     }
@@ -22,28 +17,16 @@ fn parse_file() -> Result<Vec<Vec<i64>>, Box<dyn Error>> {
             }
 
             line_value
-        }).collect::<Vec<Vec<i64>>>();
+        })
+        .collect::<Vec<Vec<i64>>>();
 
     Ok(reports)
-}
-
-pub fn get_response() -> Result<(i64, i64), Box<dyn Error>> {
-    match parse_file() {
-        Ok(reports) => {
-            Ok((enigme1(&reports), enigme2(&reports)))
-        }
-        Err(e) => {
-            return Err(e);
-        }
-    }
 }
 
 fn enigme1(reports: &Vec<Vec<i64>>) -> i64 {
     reports
         .iter()
-        .filter(|line| {
-            is_safe_line(line) == None
-        }) // Filtrer les lignes sûres
+        .filter(|line| is_safe_line(line) == None) // Filtrer les lignes sûres
         .count() as i64 // Compter les lignes sûres
 }
 
@@ -53,7 +36,7 @@ fn is_safe_line(line: &Vec<i64>) -> Option<usize> {
     #[derive(PartialEq, Eq)]
     enum Levels {
         INCREASING,
-        DECREASING
+        DECREASING,
     }
 
     // Déterminer si la ligne est sûre
@@ -96,11 +79,29 @@ fn enigme2(reports: &Vec<Vec<i64>>) -> i64 {
                     for cpt in 0..line.len() {
                         let mut new_line = (*line).clone();
                         new_line.remove(cpt);
-                        if is_safe_line(&new_line).is_none() {return true;}
+                        if is_safe_line(&new_line).is_none() {
+                            return true;
+                        }
                     }
                     return false;
                 }
             }
         })
         .count() as i64
+}
+pub struct Day02;
+impl crate::puzzle::Puzzle for Day02 {
+    type Parsed = Vec<Vec<i64>>;
+    type Part1 = i64;
+    type Part2 = i64;
+    const AVAILABLE: [bool; 2] = [true, true];
+    fn parse(input: &str) -> std::io::Result<Self::Parsed> {
+        parse_file(input)
+    }
+    fn part1(data: &Self::Parsed) -> std::io::Result<Self::Part1> {
+        Ok(enigme1(data))
+    }
+    fn part2(data: &Self::Parsed) -> std::io::Result<Self::Part2> {
+        Ok(enigme2(data))
+    }
 }

@@ -1,20 +1,5 @@
-use std::error::Error;
-use std::fs;
-#[allow(dead_code)]
-const FILE_PATH: &str = "./inputs/aoc_2024/inputs_day4.txt";
-
-#[allow(dead_code)]
-fn parse_file() -> Vec<Vec<char>> {
-    let input = fs::read_to_string(FILE_PATH).expect("Unable to read file");
-
+fn parse_file(input: &str) -> Vec<Vec<char>> {
     input.lines().map(|line| line.chars().collect()).collect()
-}
-
-pub fn get_response() -> Result<(i64, i64), Box<dyn Error>> {
-    let grid = parse_file();
-    let word = "XMAS";
-
-    Ok((count_xmas_occurrences(&grid, word), count_xmas_patterns(&grid)))
 }
 
 fn count_xmas_occurrences(grid: &Vec<Vec<char>>, word: &str) -> i64 {
@@ -76,10 +61,14 @@ fn count_xmas_patterns(grid: &Vec<Vec<char>>) -> i64 {
             if grid[r][c] == 'A' {
                 let count = directions
                     .iter()
-                    .filter(|&&((dx1, dy1), (dx2, dy2))| is_valid_mas(grid, r, c, dx1, dy1, dx2, dy2))
+                    .filter(|&&((dx1, dy1), (dx2, dy2))| {
+                        is_valid_mas(grid, r, c, dx1, dy1, dx2, dy2)
+                    })
                     .count();
 
-                if count >= 2 {count_p2 += 1}
+                if count >= 2 {
+                    count_p2 += 1
+                }
             }
         }
     }
@@ -96,10 +85,7 @@ fn is_valid_mas(
     dx2: isize,
     dy2: isize,
 ) -> bool {
-    let directions = [
-        ((dx1, dy1), 'M'),
-        ((dx2, dy2), 'S'),
-    ];
+    let directions = [((dx1, dy1), 'M'), ((dx2, dy2), 'S')];
 
     directions.iter().all(|((dx, dy), expected_char)| {
         let nr = r as isize + dx;
@@ -112,4 +98,20 @@ fn is_valid_mas(
             && nc < grid[0].len() as isize
             && grid[nr as usize][nc as usize] == *expected_char
     })
+}
+pub struct Day04;
+impl crate::puzzle::Puzzle for Day04 {
+    type Parsed = Vec<Vec<char>>;
+    type Part1 = i64;
+    type Part2 = i64;
+    const AVAILABLE: [bool; 2] = [true, true];
+    fn parse(input: &str) -> std::io::Result<Self::Parsed> {
+        Ok(parse_file(input))
+    }
+    fn part1(data: &Self::Parsed) -> std::io::Result<Self::Part1> {
+        Ok(count_xmas_occurrences(data, "XMAS"))
+    }
+    fn part2(data: &Self::Parsed) -> std::io::Result<Self::Part2> {
+        Ok(count_xmas_patterns(data))
+    }
 }

@@ -1,34 +1,20 @@
 use num::abs;
-use crate::utils::utils_files::{afficher_resultats, mesurer};
 
-//const FILE_PATH_TEST: &str = "./inputs/aoc_2025/day9/inputs_test.txt";
-const FILE_PATH_E1: &str = "./inputs/aoc_2025/day9/inputs_e1.txt";
-
-fn parse_input(_file_path: &str) -> Vec<(i64, i64)> {
-    let content = std::fs::read_to_string(_file_path)
-        .expect("Failed to read file");
-
+fn parse_input(content: &str) -> Vec<(i64, i64)> {
     content
         .lines()
         .filter_map(|line| {
             let mut parts = line.split(',');
             Some((
                 parts.next()?.trim().parse().ok()?,
-                parts.next()?.trim().parse().ok()?
+                parts.next()?.trim().parse().ok()?,
             ))
         })
         .collect()
 }
 
-pub fn get_response() {
-    let (enigme1_result, time_e1) = mesurer(enigme1);
-    let (enigme2_result, time_e2) = mesurer(enigme2);
-
-    afficher_resultats(9, enigme1_result, time_e1, enigme2_result, time_e2);
-}
-
-pub fn enigme1() -> i64 {
-    let coords = parse_input(FILE_PATH_E1);
+pub fn enigme1(data: &[(i64, i64)]) -> i64 {
+    let coords = data.to_vec();
     let mut area = Vec::new();
 
     for (idx, (col, row)) in coords.iter().enumerate() {
@@ -57,8 +43,8 @@ fn bbox(p1: &(i64, i64), p2: &(i64, i64)) -> [i64; 4] {
     ]
 }
 
-pub fn enigme2() -> i64 {
-    let mut pos = parse_input(FILE_PATH_E1);
+pub fn enigme2(data: &[(i64, i64)]) -> i64 {
+    let mut pos = data.to_vec();
 
     // compute all the possible rectangles and sort by area descending
     let mut rectangles = Vec::with_capacity(pos.len() * pos.len());
@@ -104,7 +90,24 @@ pub fn enigme2() -> i64 {
             Some(*area)
         })
         .filter_map(|area| area)
-        .max().unwrap();
+        .max()
+        .unwrap();
 
     max_area
+}
+pub struct Day09;
+impl crate::puzzle::Puzzle for Day09 {
+    type Parsed = Vec<(i64, i64)>;
+    type Part1 = i64;
+    type Part2 = i64;
+    const AVAILABLE: [bool; 2] = [true, true];
+    fn parse(input: &str) -> std::io::Result<Self::Parsed> {
+        Ok(parse_input(input))
+    }
+    fn part1(data: &Self::Parsed) -> std::io::Result<Self::Part1> {
+        Ok(enigme1(data))
+    }
+    fn part2(data: &Self::Parsed) -> std::io::Result<Self::Part2> {
+        Ok(enigme2(data))
+    }
 }

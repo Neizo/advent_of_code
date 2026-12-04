@@ -1,19 +1,6 @@
 use std::collections::{HashMap, HashSet, VecDeque};
-use std::error::Error;
 
 /*Algo utilisé : Topologie sorting*/
-
-const FILE_PATH: &str = "./inputs/aoc_2024/inputs_day5.txt";
-
-pub fn get_response() -> Result<(i64, i64), Box<dyn Error>> {
-    // Charger les règles d'ordre et les mises à jour depuis l'entrée
-    let (rules, updates) = parse_input(FILE_PATH);
-
-    // Construire le graphe à partir des règles
-    let graph = build_graph(&rules);
-
-    Ok((enigme1(&graph, &updates), enigme2(&graph, &updates)))
-}
 
 fn enigme1(graph: &HashMap<usize, Vec<usize>>, updates: &Vec<Vec<usize>>) -> i64 {
     let mut total_middle_pages = 0i64;
@@ -27,8 +14,7 @@ fn enigme1(graph: &HashMap<usize, Vec<usize>>, updates: &Vec<Vec<usize>>) -> i64
 
     total_middle_pages
 }
-fn parse_input(filename: &str) -> (Vec<(usize, usize)>, Vec<Vec<usize>>) {
-    let input = std::fs::read_to_string(filename).expect("Unable to read file");
+fn parse_input(input: &str) -> (Vec<(usize, usize)>, Vec<Vec<usize>>) {
     let mut sections = input.split("---");
 
     let section1 = sections.next().unwrap_or("").trim(); // Partie avant la ligne vide
@@ -38,7 +24,10 @@ fn parse_input(filename: &str) -> (Vec<(usize, usize)>, Vec<Vec<usize>>) {
     let rules = section1
         .lines()
         .map(|line| {
-            let parts: Vec<_> = line.split('|').map(|x| x.parse::<usize>().unwrap()).collect();
+            let parts: Vec<_> = line
+                .split('|')
+                .map(|x| x.parse::<usize>().unwrap())
+                .collect();
             (parts[0], parts[1])
         })
         .collect();
@@ -65,7 +54,6 @@ fn build_graph(rules: &Vec<(usize, usize)>) -> HashMap<usize, Vec<usize>> {
 }
 
 fn is_update_valid(graph: &HashMap<usize, Vec<usize>>, update: &Vec<usize>) -> bool {
-
     for (index, page) in update.iter().enumerate() {
         match graph.get(page) {
             None => {}
@@ -82,7 +70,7 @@ fn is_update_valid(graph: &HashMap<usize, Vec<usize>>, update: &Vec<usize>) -> b
     true
 }
 
-fn is_right_order(pages_graph:&Vec<usize>, page:&usize) -> bool {
+fn is_right_order(pages_graph: &Vec<usize>, page: &usize) -> bool {
     !(pages_graph.iter().filter(|value| page == *value).count() > 0)
 }
 
@@ -152,9 +140,9 @@ fn topological_sort(graph: &HashMap<usize, Vec<usize>>, update: &Vec<usize>) -> 
     while let Some(page) = queue.pop_front() {
         order.push(page);
         /*
-        * Pour chaque page 𝑌 dépendante de 𝑋, on décrémente son degré entrant (car X a déjà été placé dans l’ordre).
-        * Si le degré entrant de Y devient 0, cela signifie qu’elle est prête à être placée (aucune dépendance restante), donc on l’ajoute à la file.
-        */
+         * Pour chaque page 𝑌 dépendante de 𝑋, on décrémente son degré entrant (car X a déjà été placé dans l’ordre).
+         * Si le degré entrant de Y devient 0, cela signifie qu’elle est prête à être placée (aucune dépendance restante), donc on l’ajoute à la file.
+         */
         if let Some(dependencies) = graph.get(&page) {
             for &dep in dependencies {
                 if pages_set.contains(&dep) {
@@ -169,4 +157,21 @@ fn topological_sort(graph: &HashMap<usize, Vec<usize>>, update: &Vec<usize>) -> 
     }
 
     order
+}
+pub struct Day05;
+impl crate::puzzle::Puzzle for Day05 {
+    type Parsed = (HashMap<usize, Vec<usize>>, Vec<Vec<usize>>);
+    type Part1 = i64;
+    type Part2 = i64;
+    const AVAILABLE: [bool; 2] = [true, true];
+    fn parse(input: &str) -> std::io::Result<Self::Parsed> {
+        let (rules, updates) = parse_input(input);
+        Ok((build_graph(&rules), updates))
+    }
+    fn part1(data: &Self::Parsed) -> std::io::Result<Self::Part1> {
+        Ok(enigme1(&data.0, &data.1))
+    }
+    fn part2(data: &Self::Parsed) -> std::io::Result<Self::Part2> {
+        Ok(enigme2(&data.0, &data.1))
+    }
 }

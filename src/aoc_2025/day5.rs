@@ -1,14 +1,6 @@
 use std::ops::RangeInclusive;
-use crate::utils::utils_files::{afficher_resultats, mesurer};
 
-//const FILE_PATH_TEST: &str = "./inputs/aoc_2025/day5/inputs_test.txt";
-const FILE_PATH_E1: &str = "./inputs/aoc_2025/day5/inputs_e1.txt";
-//const FILE_PATH_TEST: &str = "./inputs/aoc_2025/day5/inputs_test.txt";
-
-fn parse_input(_file_path: &str) -> (Vec<RangeInclusive<usize>>, Vec<usize>) {
-    let content = std::fs::read_to_string(_file_path)
-        .expect("Failed to read file");
-
+fn parse_input(content: &str) -> (Vec<RangeInclusive<usize>>, Vec<usize>) {
     let ranges: Vec<RangeInclusive<usize>> = content
         .lines()
         .by_ref()
@@ -30,15 +22,8 @@ fn parse_input(_file_path: &str) -> (Vec<RangeInclusive<usize>>, Vec<usize>) {
     (ranges, ids)
 }
 
-pub fn get_response() {
-    let (enigme1_result, time_e1) = mesurer(enigme1);
-    let (enigme2_result, time_e2) = mesurer(enigme2);
-
-    afficher_resultats(5, enigme1_result, time_e1, enigme2_result,time_e2);
-}
-
-pub fn enigme1() -> usize {
-    let (ranges, ids) = parse_input(FILE_PATH_E1);
+pub fn enigme1(data: &(Vec<RangeInclusive<usize>>, Vec<usize>)) -> usize {
+    let (ranges, ids) = data.clone();
 
     ids.iter()
         .filter(|id| ranges.iter().any(|range| range.contains(id)))
@@ -75,9 +60,31 @@ fn merge_overlaps(ranges: Vec<RangeInclusive<usize>>) -> Vec<RangeInclusive<usiz
     result
 }
 
-pub fn enigme2() -> usize {
-    let (ranges, _) = parse_input(FILE_PATH_E1);
-    let merged_ranges =  merge_overlaps(ranges);
+pub fn enigme2(data: &(Vec<RangeInclusive<usize>>, Vec<usize>)) -> usize {
+    let (ranges, _) = data.clone();
+    let merged_ranges = merge_overlaps(ranges);
 
-    merged_ranges.iter().map(|range| range.end() - range.start() + 1).collect::<Vec<usize>>().iter().sum::<usize>()
+    merged_ranges
+        .iter()
+        .map(|range| range.end() - range.start() + 1)
+        .collect::<Vec<usize>>()
+        .iter()
+        .sum::<usize>()
+}
+
+pub struct Day05;
+impl crate::puzzle::Puzzle for Day05 {
+    type Parsed = (Vec<RangeInclusive<usize>>, Vec<usize>);
+    type Part1 = usize;
+    type Part2 = usize;
+    const AVAILABLE: [bool; 2] = [true, true];
+    fn parse(input: &str) -> std::io::Result<Self::Parsed> {
+        Ok(parse_input(input))
+    }
+    fn part1(data: &Self::Parsed) -> std::io::Result<Self::Part1> {
+        Ok(enigme1(data))
+    }
+    fn part2(data: &Self::Parsed) -> std::io::Result<Self::Part2> {
+        Ok(enigme2(data))
+    }
 }
