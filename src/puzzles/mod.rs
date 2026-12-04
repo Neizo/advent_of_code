@@ -1,6 +1,7 @@
 pub mod year2023;
 pub mod year2024;
 pub mod year2025;
+pub mod year2026;
 
 use crate::{
     core::puzzle::Puzzle,
@@ -56,6 +57,7 @@ pub static ENTRIES: &[Entry] = &[
     entry::<crate::puzzles::year2025::day10::Day10>(2025, 10),
     entry::<crate::puzzles::year2025::day11::Day11>(2025, 11),
     entry::<crate::puzzles::year2025::day12::Day12>(2025, 12),
+    entry::<crate::puzzles::year2026::day01::Day01>(2026, 1),
 ];
 
 pub fn select(year: u16, day: u8) -> Result<&'static Entry, String> {

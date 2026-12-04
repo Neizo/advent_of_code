@@ -63,7 +63,7 @@ fn errors_identify_year_day_and_stage() {
 fn registry_has_unique_keys_and_exact_inventory() {
     let keys: HashSet<_> = registry::ENTRIES.iter().map(|e| (e.year, e.day)).collect();
     assert_eq!(keys.len(), registry::ENTRIES.len());
-    let expected: HashSet<_> = [(2023, 10), (2024, 11), (2025, 12)]
+    let expected: HashSet<_> = [(2023, 10), (2024, 11), (2025, 12), (2026, 1)]
         .into_iter()
         .flat_map(|(year, count)| (1..=count).map(move |day| (year, day)))
         .collect();
@@ -96,6 +96,18 @@ fn incomplete_parts_are_not_fabricated_answers() {
     let entry = registry::select(2025, 12).unwrap();
     assert_eq!(entry.available, [false, false]);
     assert!((entry.run)(2025, 12, "", Part::Both).is_err());
+}
+
+#[test]
+fn year2026_day01_is_registered_as_a_skeleton() {
+    let entry = registry::select(2026, 1).unwrap();
+    assert_eq!(entry.available, [false, false]);
+    for part in [Part::One, Part::Two, Part::Both] {
+        let error = (entry.run)(2026, 1, "", part).unwrap_err();
+        assert_eq!((error.year, error.day), (2026, 1));
+        assert_eq!(error.source.kind(), io::ErrorKind::Unsupported);
+    }
+    assert!(registry::select(2026, 2).is_err());
 }
 
 #[test]

@@ -73,8 +73,8 @@ advent_of_code/
 └── tests/
 ```
 
-Les modules utilitaires existants restent conservés. Une année est ajoutée
-lorsqu'une solution existe : aucun module vide 2026 n'est créé.
+Les modules utilitaires existants restent conservés. L'année 2026 expose un
+squelette de jour 1, enregistré avec ses deux parties indisponibles.
 
 - `src/core/puzzle.rs` définit `Puzzle` : données possédées `Parsed`, réponses typées
   `Part1` et `Part2`, parsing et calculs indépendants. Les erreurs utilisent
@@ -168,6 +168,29 @@ Clippy termine avec succès et 103 avertissements restants dans le code historiq
 (contre 131 initialement) ; aucune politique `-D warnings` n'existait.
 
 ## Ajouter un jour
+
+### Squelette 2026 / jour 1
+
+`src/puzzles/year2026/day01.rs` est prêt à compléter : adapter `Parsed` et
+`parse`, implémenter chaque partie puis passer son indicateur `AVAILABLE` à
+`true`. Les types de réponses provisoires sont `usize`. Le parsing provisoire
+conserve simplement le texte intact.
+
+Dans les tests du module, remplir `EXEMPLE` et les réponses attendues, puis
+retirer les attributs `#[ignore]`. Adapter également les tests du squelette
+(indisponibilité et conservation du texte) ainsi que les attentes du registre
+et de la CLI lorsque les parties deviennent disponibles.
+
+```sh
+cargo test year2026
+cargo run -- --year 2026 --day 1 --input inputs/2026/day01.txt
+```
+
+La seconde commande signale pour l'instant « partie indisponible ». Le chemin
+explicite respecte le nom actuel `day01.txt` ; sans `--input`, la convention
+du runner attend `inputs/2026/day01.txt`. Aucun fichier d'entrée n'est renommé.
+
+### Procédure générale
 
 1. Créer `src/puzzles/year<année>/day<NN>.rs` et y définir `pub struct DayXX`.
 2. Implémenter `Puzzle` avec une représentation parsée adaptée et des types de

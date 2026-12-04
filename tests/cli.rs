@@ -30,6 +30,15 @@ fn invalid_arguments_and_selections_fail() {
             "indisponible",
         ),
         (vec!["--year", "2025", "--day", "12"], "indisponible"),
+        (vec!["--year", "2026", "--day", "1"], "indisponible"),
+        (
+            vec!["--year", "2026", "--day", "1", "--part", "1"],
+            "indisponible",
+        ),
+        (
+            vec!["--year", "2026", "--day", "1", "--part", "2"],
+            "indisponible",
+        ),
         (vec!["--year", "2024", "--part", "3"], "partie invalide"),
         (vec!["--year", "2024", "--input", "x"], "nécessite --day"),
         (
