@@ -58,6 +58,7 @@ pub static ENTRIES: &[Entry] = &[
     entry::<crate::puzzles::year2025::day11::Day11>(2025, 11),
     entry::<crate::puzzles::year2025::day12::Day12>(2025, 12),
     entry::<crate::puzzles::year2026::day01::Day01>(2026, 1),
+    entry::<crate::puzzles::year2026::day02::Day02>(2026, 2),
 ];
 
 pub fn select(year: u16, day: u8) -> Result<&'static Entry, String> {
