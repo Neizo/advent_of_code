@@ -1,7 +1,7 @@
 use advent_of_code::{
-    puzzle::Puzzle,
-    registry,
-    runner::{run_puzzle, Part},
+    core::puzzle::Puzzle,
+    core::runner::{run_puzzle, Part},
+    puzzles as registry,
 };
 use std::{cell::Cell, collections::HashSet, io};
 
@@ -108,7 +108,7 @@ fn legacy_parser_panics_receive_context() {
 
 #[test]
 fn worksheet_preserves_spaces_blank_lines_and_line_endings() {
-    use advent_of_code::aoc_2025::day6::Day06;
+    use advent_of_code::puzzles::year2025::day06::Day06;
     let input = include_str!("fixtures/2025-day06.txt");
     let lf = input.replace("\r\n", "\n");
     for text in [lf.clone(), lf.replace('\n', "\r\n")] {

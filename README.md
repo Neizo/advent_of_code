@@ -28,9 +28,16 @@ Les erreurs sont écrites sur stderr avec un code de sortie non nul.
 
 | Année | Chemin par défaut |
 | --- | --- |
-| 2023 | `inputs/aoc_2023/day<N>/inputs.txt` |
-| 2024 | `inputs/aoc_2024/inputs_day<N>.txt` |
-| 2025 | `inputs/aoc_2025/day<N>/inputs_e1.txt` |
+| 2023 | `inputs/2023/day<NN>.txt` |
+| 2024 | `inputs/2024/day<NN>.txt` |
+| 2025 | `inputs/2025/day<NN>.txt` |
+
+Le jour est écrit sur deux chiffres (`day01.txt`, `day12.txt`). Les anciens
+chemins `inputs/aoc_*` ont été remplacés : adapter les chemins explicites
+`--input` de vos scripts. Les exemples originaux de 2025 sont conservés dans
+`inputs/2025/examples/day<NN>.txt` et le PDF du jour 10 dans
+`inputs/2025/notes/day10-explication.pdf`. Les 46 fichiers d'entrée et annexes
+ont été déplacés sans modification de contenu, vérifiée par SHA-256.
 
 Les fichiers et leur contenu sont conservés. Le runner ne retire aucun espace
 ni aucune ligne vide. Les conventions historiques restent propres aux parsers :
@@ -39,25 +46,55 @@ chiffres, et 2025/6 utilise les espaces et une ligne vide avant les opérateurs.
 
 ## Architecture
 
-- `src/puzzle.rs` définit `Puzzle` : données possédées `Parsed`, réponses typées
+```text
+advent_of_code/
+├── Cargo.toml
+├── inputs/
+│   ├── 2023/day01.txt … day10.txt
+│   ├── 2024/day01.txt … day11.txt
+│   └── 2025/
+│       ├── day01.txt … day12.txt
+│       ├── examples/
+│       └── notes/
+├── src/
+│   ├── main.rs
+│   ├── lib.rs
+│   ├── core/
+│   │   ├── mod.rs
+│   │   ├── puzzle.rs
+│   │   └── runner.rs
+│   ├── puzzles/
+│   │   ├── mod.rs
+│   │   ├── year2023/mod.rs, day01.rs … day10.rs
+│   │   ├── year2024/mod.rs, day01.rs … day11.rs
+│   │   └── year2025/mod.rs, day01.rs … day12.rs
+│   ├── utils.rs
+│   └── utils/
+└── tests/
+```
+
+Les modules utilitaires existants restent conservés. Une année est ajoutée
+lorsqu'une solution existe : aucun module vide 2026 n'est créé.
+
+- `src/core/puzzle.rs` définit `Puzzle` : données possédées `Parsed`, réponses typées
   `Part1` et `Part2`, parsing et calculs indépendants. Les erreurs utilisent
   `std::io::Result`, déjà présent dans le projet. `AVAILABLE` décrit les parties
   réellement disponibles ; une partie absente renvoie `Unsupported`.
-- `src/runner.rs` appelle le parser une fois, partage les données en lecture et
+- `src/core/runner.rs` appelle le parser une fois, partage les données en lecture et
   mesure séparément parsing et calculs. Les réponses deviennent des chaînes
   uniquement à cette frontière commune. Les erreurs portent année, jour et étape.
-- `src/registry.rs` contient un tableau explicite de fonctions monomorphisées
+- `src/puzzles/mod.rs` expose les années et contient le registre explicite de fonctions monomorphisées
   `run_puzzle::<DayXX>`. Il accepte des types associés différents sans objet
   `dyn Puzzle`, macro d'enregistrement ou dépendance supplémentaire.
 - `src/main.rs` gère les arguments, la lecture des fichiers et l'affichage.
-- `src/lib.rs` expose les modules existants `aoc_2023`, `aoc_2024`, `aoc_2025`.
-  Les algorithmes restent dans leurs fichiers `day<N>.rs`.
+- `src/lib.rs` expose `core`, `puzzles` et les utilitaires existants.
+  Les algorithmes sont dans `src/puzzles/year<année>/day<NN>.rs`.
 
 Les anciens dispatchers annuels et fonctions combinant lecture/calcul/affichage
 ont été remplacés. Pour un appel Rust, importer le type du jour et le trait :
 
 ```rust
-use advent_of_code::{aoc_2025::day1::Day01, puzzle::Puzzle};
+use advent_of_code::{puzzles::year2025::day01::Day01, core::puzzle::Puzzle};
 
 let parsed = Day01::parse("L50\nR50\n")?;
 let part2 = Day01::part2(&parsed)?;
@@ -132,16 +169,17 @@ Clippy termine avec succès et 103 avertissements restants dans le code historiq
 
 ## Ajouter un jour
 
-1. Créer `src/aoc_<année>/day<N>.rs` et y définir `pub struct DayXX`.
+1. Créer `src/puzzles/year<année>/day<NN>.rs` et y définir `pub struct DayXX`.
 2. Implémenter `Puzzle` avec une représentation parsée adaptée et des types de
    réponses naturels. Ne pas lire de fichier dans ce module. Une partie qui
    modifie des données prépare localement son état de travail.
-3. Exposer le module dans `src/aoc_<année>.rs` et, pour une nouvelle année,
-   exposer celle-ci dans `src/lib.rs`.
-4. Ajouter `entry::<crate::aoc_<année>::day<N>::DayXX>(année, jour)` dans
-   `ENTRIES`. Adapter `input_path` si l'année suit une nouvelle convention.
+3. Exposer le module avec `pub mod dayNN;` dans `src/puzzles/year<année>/mod.rs`.
+   Pour une nouvelle année, ajouter `pub mod yearAAAA;` dans `src/puzzles/mod.rs`.
+4. Ajouter `entry::<crate::puzzles::year<année>::day<NN>::DayXX>(année, jour)`
+   dans `ENTRIES` de `src/puzzles/mod.rs`, et placer l'entrée locale dans
+   `inputs/<année>/day<NN>.txt`. Le chemin est résolu automatiquement pour chaque année.
 5. Pour une partie absente, mettre son indicateur `AVAILABLE` à `false` et
-   retourner `puzzle::unavailable()` ; ne pas retourner une valeur fictive.
+   retourner `crate::core::puzzle::unavailable()` ; ne pas retourner une valeur fictive.
 6. Ajouter des tests d'exemple appelant `parse`, `part1` et `part2` séparément,
    avec des attentes provenant d'une référence identifiée. Mettre à jour
    l'inventaire attendu dans `tests/architecture.rs`, puis lancer les vérifications.

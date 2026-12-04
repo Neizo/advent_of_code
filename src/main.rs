@@ -1,6 +1,6 @@
 use advent_of_code::{
-    registry::{self, ENTRIES},
-    runner::{Part, RunOutput},
+    core::runner::{Part, RunOutput},
+    puzzles::{self as registry, ENTRIES},
 };
 use std::{env, fs, path::PathBuf, process::ExitCode};
 

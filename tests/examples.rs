@@ -1,5 +1,5 @@
 // Expected values observed with the pre-migration code and repository examples.
-use advent_of_code::{registry, runner::Part};
+use advent_of_code::{core::runner::Part, puzzles as registry};
 
 #[test]
 fn example_2025_day01() {

@@ -1,4 +1,4 @@
-use advent_of_code::{registry, runner::Part};
+use advent_of_code::{core::runner::Part, puzzles as registry};
 #[test]
 #[ignore = "requires local puzzle inputs; observed legacy answers, not official verification"]
 fn local_2023_day01() {
