@@ -9,6 +9,7 @@ mod day8;
 mod day9;
 mod day10;
 mod day11;
+mod day12;
 
 pub fn resout_aoc_2025() {
     day1::get_response();
@@ -22,4 +23,5 @@ pub fn resout_aoc_2025() {
     day9::get_response();
     day10::get_response();
     day11::get_response();
+    day12::get_response();
 }
