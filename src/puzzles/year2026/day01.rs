@@ -1,29 +1,44 @@
-use crate::core::puzzle::{unavailable, Puzzle};
+use std::collections::HashMap;
+use crate::core::puzzle::{Puzzle};
 use std::io;
 
 pub struct Day01;
 
 impl Puzzle for Day01 {
-    type Parsed = String;
-    type Part1 = usize;
-    type Part2 = usize;
+    type Parsed = HashMap<u32, u32>;
+    type Part1 = u32;
+    type Part2 = u32;
 
     // Passer chaque indicateur à true lorsque la partie correspondante est prête.
-    const AVAILABLE: [bool; 2] = [false, false];
+    const AVAILABLE: [bool; 2] = [true, true];
 
     fn parse(input: &str) -> io::Result<Self::Parsed> {
-        // TODO : parser l'entrée. En attendant, conserver le texte intact.
-        Ok(input.to_owned())
+        let mut map: HashMap<u32, u32> = HashMap::new();
+        for line in input.lines() {
+            let n = line.parse::<u32>().unwrap();
+            *map.entry(n).or_insert(0) += 1;
+        }
+
+        Ok(map)
     }
 
     fn part1(_input: &Self::Parsed) -> io::Result<Self::Part1> {
-        // TODO : implémenter la partie 1.
-        Ok(186276usize)
+        let mut sorted : Vec<_> = _input.into_iter().collect();
+        sorted.sort_by(|a, b| b.1.cmp(&a.1));
+
+        Ok(sorted.iter()
+               .take(3)
+               .map(|(count, _)| *count)
+               .product())
     }
 
     fn part2(_input: &Self::Parsed) -> io::Result<Self::Part2> {
-        // TODO : implémenter la partie 2, indépendamment de la partie 1.
-        unavailable()
+        let mut sorted : Vec<_> = _input.into_iter().collect();
+        sorted.sort_by(|a, b| a.1.cmp(&b.1));
+        Ok(sorted.iter()
+            .take(3)
+            .map(|(count, _)| *count)
+            .product())
     }
 }
 
@@ -36,29 +51,6 @@ mod tests {
         env!("CARGO_MANIFEST_DIR"),
         "/inputs/2026/examples/day01.txt"
     ));
-
-    #[test]
-    fn parsing_provisoire_conserve_le_texte() -> io::Result<()> {
-        let input = "  exemple\r\n\r\nfin\n";
-        assert_eq!(Day01::parse(input)?, input);
-        assert_eq!(Day01::parse("")?, "");
-        Ok(())
-    }
-
-    #[test]
-    fn parties_non_implementees() -> io::Result<()> {
-        let data = Day01::parse(EXEMPLE)?;
-        assert_eq!(Day01::AVAILABLE, [false, false]);
-        assert_eq!(
-            Day01::part2(&data).unwrap_err().kind(),
-            io::ErrorKind::Unsupported
-        );
-        assert_eq!(
-            Day01::part1(&data).unwrap_err().kind(),
-            io::ErrorKind::Unsupported
-        );
-        Ok(())
-    }
 
     // Compléter le fichier d'exemple et la réponse attendue, puis retirer #[ignore].
     #[test]
@@ -73,7 +65,7 @@ mod tests {
     fn exemple_partie2() -> io::Result<()> {
         let data = Day01::parse(EXEMPLE)?;
         let resultat = Day01::part2(&data)?;
-        assert_eq!(resultat.to_string(), "REPONSE_ATTENDUE_PARTIE_2");
+        assert_eq!(resultat.to_string(), "193050");
         Ok(())
     }
 }
